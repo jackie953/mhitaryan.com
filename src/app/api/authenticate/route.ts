@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import * as cookie from "cookie";
+import { AUTH_MAX_AGE_SECONDS, createAuthToken } from "@/lib/auth-token";
 
 export async function POST(request: NextRequest) {
   const body = await request.json();
@@ -16,10 +17,10 @@ export async function POST(request: NextRequest) {
 
     response.headers.set(
       "Set-Cookie",
-      cookie.serialize("authToken", "authenticated", {
+      cookie.serialize("authToken", createAuthToken(correctPassword), {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
-        maxAge: 60 * 60,
+        maxAge: AUTH_MAX_AGE_SECONDS,
         sameSite: "strict",
         path: "/",
       }),
